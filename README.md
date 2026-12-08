@@ -5,7 +5,7 @@
 | 資料夾 | 內容 |
 |---|---|
 | `notes/claude-code/` | Anthropic Academy 課程的學習筆記：Claude Code、Claude API、MCP、AI-native SDLC |
-| `notes/databricks/` | Databricks Academy 課程的照做手冊與讀書筆記（Free Edition 練習、資料工程、Fundamentals） |
+| `notes/databricks/` | Databricks Academy 課程的照做手冊與讀書筆記（Free Edition 練習、資料工程、Fundamentals、資料擷取與宣告式管道） |
 | `herdr/` | 我的 Herdr 終端機版面「YUCHENX」：mods、版面、快捷鍵、主題與安裝腳本，說明見 `herdr/README-提示詞.md` |
 | `avatar/` | 頭貼 |
 
