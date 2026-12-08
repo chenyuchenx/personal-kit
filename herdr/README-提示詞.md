@@ -126,11 +126,8 @@
 ### 5. Windows（在 Windows 上才做）
 
 - **不使用瀏覽器窗格**：`mods/web`、`mods/web-open` 只支援 macOS，Windows 不安裝。`windows/yuchenx.json` 已拿掉 web 區塊和 `link_handlers`，`windows/keys.json` 已拿掉 `mod:web`；Web 按鈕（yuchenx-tabs）和「＋」選單的瀏覽器（yuchenx-new-menu）在 Windows 自動隱藏。不要把瀏覽器窗格改成 Windows 版。
-- 側邊欄已經支援 Windows（同一份程式，用 `window().platform` 判斷平台）：
-  - 開網址：Mac 用 `open`，Windows 用 `explorer.exe`（`yuchenx-side/agents.js` 的 PR 標籤、`cmux-side` 的「瀏覽器」按鈕）。
-  - PR 狀態腳本：Mac 用 `python3`，Windows 先試 `py -3` 再試 `python`。
-  - `sync-agents-meta.py` 在 Windows：不改 PATH、不跳出主控台視窗、用 UTF-8 讀寫；沒有 `lsof`，Antigravity 的 PR 改從終端機捲動內容找。
-- PR 狀態要先裝好 Python、`gh` 並 `gh auth login`（登入公司帳號）。
+- 側邊欄在 Windows 保持簡單：不顯示 PR 標籤，背景不跑 Python 和 `gh`（`yuchenx-side/agents.js` 用 `window().platform` 判斷）。
+- `cmux-side` 的「瀏覽器」按鈕在 Windows 用 `explorer.exe` 開網址。
 
 ### 6. 已知限制（Mac 的瀏覽器窗格，不用修，知道就好）
 

@@ -17,7 +17,6 @@ import os
 import re
 import sqlite3
 import subprocess
-import sys
 import time
 from typing import Any
 
@@ -30,22 +29,15 @@ PR_SHORTHAND_RE = re.compile(r"(?:pull request |merged )([A-Za-z0-9_.-]+)/([A-Za
 GH_REMOTE_RE = re.compile(r"github\.com[:/]([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?$")
 DEFAULT_BRANCHES = {"", "HEAD", "main", "master", "staging", "develop", "dev"}
 HOME = os.path.expanduser("~")
-WINDOWS = os.name == "nt"
-# macOS: Herdr starts without the login shell's PATH, so add the usual tool dirs. Windows keeps its own PATH.
-ENV = dict(os.environ) if WINDOWS else {
+ENV = {
     **os.environ,
     "PATH": f"{HOME}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:" + os.environ.get("PATH", ""),
 }
-# Windows: no console window flashing up for every git/gh/hc call.
-NO_WINDOW = {"creationflags": subprocess.CREATE_NO_WINDOW} if WINDOWS else {}
 
 
 def run_cmd(args: list[str], cwd: str | None = None, timeout: float = 8.0) -> tuple[int, str]:
     try:
-        res = subprocess.run(
-            args, cwd=cwd, env=ENV, capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=timeout, **NO_WINDOW,
-        )
+        res = subprocess.run(args, cwd=cwd, env=ENV, capture_output=True, text=True, timeout=timeout)
         return res.returncode, res.stdout
     except Exception:
         return 1, ""
@@ -91,8 +83,6 @@ def get_live_agents() -> list[dict[str, Any]]:
 
 
 def get_agy_pid_to_conv() -> dict[int, str]:
-    if WINDOWS:  # no lsof; Antigravity terminals fall back to their scrollback for PRs
-        return {}
     locks = glob.glob(os.path.join(HOME, ".gemini", "antigravity-cli", "presence", "*.lock"))
     if not locks:
         return {}
@@ -352,9 +342,6 @@ def claude_model_context(fg_pid: Any) -> dict[str, Any] | None:
 
 
 def main() -> None:
-    # Windows' console code page (cp950) can't encode every title; Herdr reads stdout as UTF-8.
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
     details = get_live_agents()
     if not details:
         print(json.dumps({"updatedAt": int(time.time() * 1000), "agents": {}}))
