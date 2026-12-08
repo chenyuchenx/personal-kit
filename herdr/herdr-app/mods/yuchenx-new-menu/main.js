@@ -103,7 +103,8 @@ export default class NewMenu extends View {
       })
       .child(this.row("terminal", svg("icons/shell.svg").size(14), "Terminal", () => run("tab.new", { space: space?.id }), shortcut("tab.new")))
       // yuchenx: a tab whose only pane is an empty browser (mods/web), its address bar taking the keyboard.
-      .child(this.row("browser", svg("mods/web/globe.svg").size(14), "Browser 瀏覽器", () => run("tab.new", { space: space?.id, mod: "web", props: { page: newPageId() } })))
+      // yuchenx: no browser pane on Windows (mods/web is macOS-only and not installed there).
+      .when(window()?.platform !== "windows", el => el.child(this.row("browser", svg("mods/web/globe.svg").size(14), "Browser 瀏覽器", () => run("tab.new", { space: space?.id, mod: "web", props: { page: newPageId() } }))))
       .child(div().px(9).pt(8).pb(4).text_size(11).text_color(t.dim).child("Start an agent"))
       .child(v_flex().flex_1().min_h(0).overflow_y_scrollbar()
         .children(choices.map((a, i) => this.row(a.key, a.tint ? svg(a.icon).size(14).text_color(t.foreground) : image(a.icon).size(14), a.name,

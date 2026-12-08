@@ -1,6 +1,6 @@
 # YUCHENX：Herdr 版面安裝包
 
-> 最後更新：2026-12-06。適用 macOS、Windows（Linux 照 Mac 步驟）。
+> 最後更新：2026-12-08。適用 macOS、Windows（Linux 照 Mac 步驟）。**Windows 版沒有瀏覽器窗格。**
 
 ## 安裝包內容
 
@@ -8,17 +8,18 @@
   - `mods/`：cmux-side、yuchenx-side、yuchenx-tabs、yuchenx-new-menu、yuchenx-pane、web、web-open
   - `layouts/yuchenx.json`、`keys.json`、`themes/cmux-github-dimmed.json`
   - `settings.merge.json`：只放主題和縮放，安裝時合併進 settings.json
+- `windows/`：Windows 專用的 `yuchenx.json`（版面）和 `keys.json`，已拿掉瀏覽器窗格
 - `安裝-Mac.command`：Mac 雙擊安裝（Linux 用 `bash 安裝-Mac.command`）
 - `安裝-Windows.bat`：Windows 雙擊安裝（實際動作在 `install-windows.ps1`）
 - 本檔（README-提示詞.md）
 
 ## 步驟
 
-1. 安裝 Herdr 桌面 App、Node.js、Git、GitHub CLI（`gh`，記得 `gh auth login`）、Python 3、Microsoft Edge、Claude Code。
+1. 安裝 Herdr 桌面 App、Git、GitHub CLI（`gh`，記得 `gh auth login`）、Python 3、Claude Code。Mac 另外要 Node.js 和 Microsoft Edge（瀏覽器窗格用）。
 2. 打開 Herdr 一次，讓它建立設定資料夾後關掉。
 3. 執行安裝腳本。兩支腳本都會先把原本的設定備份成 `herdr-app.backup-日期`。
    - Mac：雙擊 `安裝-Mac.command`（第一次若被擋：右鍵 →「打開」）
-   - Windows：雙擊 `安裝-Windows.bat`
+   - Windows：雙擊 `安裝-Windows.bat`。不會安裝 `mods/web`、`mods/web-open`；舊版安裝包放進去的會一併移除（先備份）。
 4. 重開 Herdr，在 Claude Code 貼上下面「提示詞」整段，讓 Claude 檢查並補齊。
 
 ## 提示詞」以下整段貼給 Claude。
@@ -122,25 +123,15 @@
 - 用法：先把網址寫進 url.txt，再執行 `herdr-app do mod.open '{"name":"web-open"}'`。
 - 讓 Claude 在 Herdr 裡打開 html 給我看用（cmux 的 browser 指令在 Herdr 裡會被擋）。
 
-### 5. Windows 要額外調整的地方（在 Windows 上才做）
+### 5. Windows（在 Windows 上才做）
 
-瀏覽器窗格 `mods/web` 原本只為 macOS 寫，在 Windows 要改這些地方：
-- `daemon/paths.mjs`：
-  - Edge 執行檔改成 `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`，找不到就試 `C:\Program Files\Microsoft\Edge\Application\msedge.exe`
-  - 設定檔目錄改成 `%LOCALAPPDATA%\Microsoft\Edge\User Data`
-- `daemon/auth.mjs`：用到 `lsof`、`/usr/bin/lsappinfo` 確認連線的是不是 Herdr，Windows 沒有這兩個指令。要改成 Windows 可用的作法，例如 `netstat -ano` 對照 PID。不能直接拿掉檢查。
-- Cookie 複製（`daemon/profiles.mjs`）：Windows 的 Edge Cookie 用 DPAPI 加密，原本的作法可能失敗。失敗就改成用空白設定檔，我到時候再自己登入。
-- `main.js`：
-  - `/usr/bin/osascript` 是用來讀螢幕倍率的，Windows 改成用 `window()` 或固定 1。
-  - `open -a "Microsoft Edge"` 改成 `cmd /c start msedge <url>`。
-  - `open -R` 改成 `explorer /select,<path>`。
+- **不使用瀏覽器窗格**：`mods/web`、`mods/web-open` 只支援 macOS，Windows 不安裝。`windows/yuchenx.json` 已拿掉 web 區塊和 `link_handlers`，`windows/keys.json` 已拿掉 `mod:web`；Web 按鈕（yuchenx-tabs）和「＋」選單的瀏覽器（yuchenx-new-menu）在 Windows 自動隱藏。不要把瀏覽器窗格改成 Windows 版。
 - `yuchenx-side/agents.js`：
   - `exec("open", [url])` 改成依平台選擇，Windows 用 `cmd /c start "" <url>`。
   - `python3` 在 Windows 可能叫 `python` 或 `py`。
 - 用 `herdr.d.ts` 的 `window().platform` 判斷平台，同一份程式在 Mac 和 Windows 都要能跑。
-- 真的改不動就先停用瀏覽器窗格：把 `layouts/yuchenx.json` 的 `"link_handlers": ["web"]` 拿掉，Web 按鈕和「＋」選單的瀏覽器先藏起來，其他部分照常用，並告訴我原因。
 
-### 6. 已知限制（不用修，知道就好）
+### 6. 已知限制（Mac 的瀏覽器窗格，不用修，知道就好）
 
 - **資源**：web 窗格靠背景的 headless Edge 截圖傳畫面，動畫、影片會比真瀏覽器鈍，大約多吃 1GB 記憶體。
 - **Cookie**：「設定檔」選單會複製真實 Edge 設定檔的 Cookie。想要更安全就改成用空白設定檔。
