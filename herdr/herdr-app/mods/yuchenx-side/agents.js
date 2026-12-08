@@ -2,6 +2,10 @@ import { div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { agents, terminals, panes, focused, spaces, hc, run, shared, setAgentOrder, window, layoutOptions, exec, appHome, checking } from "herdr";
 
+// yuchenx: open a URL in the default browser. Windows has no `open`; explorer.exe takes a URL without
+// a shell re-parsing it (cmd /c start would split on & in a query string).
+const openUrl = (url) => exec(window()?.platform === "windows" ? "explorer.exe" : "open", [url]).catch(() => {});
+
 // PR status badges (from felixsjoberg/herdr-mods vantage-agents, MIT):
 // sync-agents-meta.py finds each agent's PRs (Claude transcript, branch) and asks `gh` for state + CI.
 const PR_COLORS = { open: "#3fb950", draft: "#8b949e", merged: "#a371f7", closed: "#f85149" };
@@ -130,7 +134,16 @@ export class AgentList {
     this.prSyncing = true;
     cx.spawn(async cx => {
       try {
-        const res = await exec("python3", [`${appHome()}/mods/yuchenx-side/sync-agents-meta.py`], { timeout: 25000 });
+        // yuchenx: macOS has python3. Windows: the py launcher first (python.org installs it), then python
+        // (which can be the Microsoft Store stub when Python isn't on PATH).
+        const script = `${appHome()}/mods/yuchenx-side/sync-agents-meta.py`;
+        const tries = window()?.platform === "windows" ? [["py", ["-3", script]], ["python", [script]]] : [["python3", [script]]];
+        let res = null;
+        for (const [cmd, args] of tries) {
+          try { res = await exec(cmd, args, { timeout: 25000 }); } catch { res = null; }
+          if (res?.code === 0) break;
+        }
+        if (!res) return;
         if (res.code === 0 && res.stdout?.trim()) {
           const parsed = JSON.parse(res.stdout);
           if (parsed && typeof parsed.agents === "object") {
@@ -152,7 +165,7 @@ export class AgentList {
     if (!sum) return null;
     return h_flex().id(`pr-badge-${a.address}`).flex_none().h(20).px(5).gap(3).rounded(5).items_center()
       .cursor_pointer().hover(el => el.bg(t.hover)).tooltip(sum.tip)
-      .on_click((_e, cx) => { cx.stop_propagation(); exec("open", [sum.url]).catch(() => {}); })
+      .on_click((_e, cx) => { cx.stop_propagation(); openUrl(sum.url); })
       .child(svg(`mods/yuchenx-side/icons/pr-${sum.kind}.svg`).size(12).flex_none().text_color(sum.color))
       .child(div().text_size(11).font_medium().text_color(sum.color).child(String(sum.total)))
       .when(sum.ciFailed, el => el.child(div().size(5).rounded(3).flex_none().bg(CI_FAIL)));

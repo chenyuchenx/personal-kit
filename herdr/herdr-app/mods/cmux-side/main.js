@@ -303,7 +303,7 @@ export default class CmuxSide extends View {
         .child(button("cmux-act-claude", "sparkle.svg", "Claude", "在目前 space 開新終端機並執行 claude",
           () => run("tab.new", { space: this.activeSpace(), argv: ["claude"] })))
         .child(button("cmux-act-browser", "globe.svg", "瀏覽器", "用預設瀏覽器開新視窗（Herdr 沒有內建瀏覽器）",
-          () => exec("open", ["https://www.google.com"]).catch(() => {})))
+          () => exec(appWindow()?.platform === "windows" ? "explorer.exe" : "open", ["https://www.google.com"]).catch(() => {})))
         .child(button("cmux-act-space", "plus-square.svg", "工作區", "新增 space",
           () => run("space.new"))));
   }
