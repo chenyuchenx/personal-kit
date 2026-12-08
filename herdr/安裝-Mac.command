@@ -17,6 +17,5 @@ p,m=sys.argv[1],sys.argv[2]
 s=json.load(open(p)) if os.path.exists(p) else {}
 s.update(json.load(open(m))); json.dump(s,open(p,'w'),ensure_ascii=False,indent=2)
 PY
-(cd "$DEST/mods/web" && npm install --silent) || echo "⚠️ mods/web 的 npm install 失敗：請先裝 Node.js 再到 $DEST/mods/web 跑 npm install"
 herdr-app do layout.switch '{"name":"yuchenx"}' 2>/dev/null || echo "請在 Herdr 的版面設定裡切到 YUCHENX"
-echo "完成。接著把 README-提示詞.md 的「提示詞」整段貼給 Claude 做檢查與補齊。"
+echo "完成。請重新開啟 Herdr。"

@@ -1,27 +1,23 @@
 ﻿# YUCHENX Herdr 安裝（Windows PowerShell）。先備份現有設定，再把 herdr-app\ 的內容放進 Herdr 設定資料夾。
-# Windows 版不含瀏覽器窗格（mods\web、mods\web-open 只支援 macOS），版面和快捷鍵用 windows\ 底下的版本。
+# 只裝側邊欄（yuchenx-side、cmux-side）；分頁列、窗格標題、右側面板用 Herdr 內建的。
 # 執行：雙擊「安裝-Windows.bat」，或在此資料夾的終端機輸入  powershell -ExecutionPolicy Bypass -File .\install-windows.ps1
 $ErrorActionPreference = "Stop"
 $Kit = Join-Path $PSScriptRoot "herdr-app"
-$Win = Join-Path $PSScriptRoot "windows"
 $Dest = if ($env:HERDR_APP_HOME) { $env:HERDR_APP_HOME } else { Join-Path $HOME ".config\herdr-app" }
 New-Item -ItemType Directory -Force -Path $Dest | Out-Null
 $Bk = "$Dest.backup-" + (Get-Date -Format "yyyyMMdd-HHmmss")
 Copy-Item -Recurse $Dest $Bk; Write-Host "已備份原設定到 $Bk"
 foreach ($d in "mods","layouts","themes") { New-Item -ItemType Directory -Force -Path (Join-Path $Dest $d) | Out-Null }
 
-$Skip = @("web", "web-open")
-Get-ChildItem -Directory (Join-Path $Kit "mods") | Where-Object { $Skip -notcontains $_.Name } | ForEach-Object {
-  Copy-Item -Recurse -Force $_.FullName (Join-Path $Dest "mods")
-}
-# 舊版安裝包會放進瀏覽器窗格，這裡移除（上面已備份）。
-foreach ($m in $Skip) {
+Copy-Item -Recurse -Force (Join-Path $Kit "mods\*") (Join-Path $Dest "mods")
+# 舊版安裝包放進來、現在不用的 mods，移除（上面已備份）。
+foreach ($m in "web", "web-open", "yuchenx-tabs", "yuchenx-new-menu", "yuchenx-pane") {
   $p = Join-Path $Dest "mods\$m"
-  if (Test-Path $p) { Remove-Item -Recurse -Force $p; Write-Host "已移除 mods\$m（Windows 不使用瀏覽器窗格）" }
+  if (Test-Path $p) { Remove-Item -Recurse -Force $p; Write-Host "已移除 mods\$m" }
 }
 
-Copy-Item -Force (Join-Path $Win "yuchenx.json") (Join-Path $Dest "layouts\yuchenx.json")
-Copy-Item -Force (Join-Path $Win "keys.json") (Join-Path $Dest "keys.json")
+Copy-Item -Force (Join-Path $Kit "layouts\yuchenx.json") (Join-Path $Dest "layouts\yuchenx.json")
+Copy-Item -Force (Join-Path $Kit "keys.json") (Join-Path $Dest "keys.json")
 Copy-Item -Force (Join-Path $Kit "themes\*.json") (Join-Path $Dest "themes")
 
 $sp = Join-Path $Dest "settings.json"
